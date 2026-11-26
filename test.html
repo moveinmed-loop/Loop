@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--teal:#0B6E78;--night:#083F46;--orange:#FF7A1A;--ink:#0F1B2D;--grey:#4B5A6B;--bg:#F4F7F9;--line:#DCE4EA;--tag:#E3F1F3;--tagtx:#0B5560;--todo:#FFD9B3;--todotx:#9A3412;--done:#DCFCE7;--donetx:#166534}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#E3EAEF;font-family:Inter,system-ui,sans-serif;color:var(--ink);font-size:15px;display:flex;align-items:center;justify-content:center}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.app{position:relative;width:min(390px,100vw);height:min(844px,100vh);height:min(844px,100dvh);background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:500px){.app{border-radius:28px;box-shadow:0 20px 60px rgba(8,63,70,.25);border:1px solid var(--line)}}
+.scr{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto}
+.top{display:flex;align-items:center;justify-content:space-between;padding:24px 20px 8px}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:24px 20px 12px}
+.hd h1{margin:0;font-family:Manrope,Inter,sans-serif;font-size:22px;font-weight:700}
+.pt{display:flex;align-items:center;gap:6px;color:#CF440D;font-weight:700;font-size:16px}
+.lg{display:inline-flex;align-items:center;gap:8px;font-family:Manrope,Inter,sans-serif;font-size:22px;font-weight:800;color:var(--teal)}
+.m{color:var(--grey);font-size:13px}
+.av{width:44px;height:44px;border-radius:22px;border:0;background:var(--tag);color:var(--tagtx);font-weight:700;font-size:16px}
+.gr{padding:16px 20px 0}
+.gr h1{margin:0;font-family:Manrope,Inter,sans-serif;font-size:30px;font-weight:800;letter-spacing:-.01em}
+.demo{display:inline-block;margin-top:10px;font-size:12px;font-weight:600;color:var(--grey);border:1px dashed #9AA9B8;border-radius:999px;padding:3px 10px}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:0 24px;text-align:center}
+.cta{font-family:Manrope,Inter,sans-serif;font-size:20px;font-weight:700}
+.loopbtn{width:236px;height:236px;border-radius:50%;background:#fff;border:1px solid var(--line);box-shadow:0 0 0 10px rgba(255,122,26,.16),0 10px 28px rgba(11,110,120,.18);display:flex;align-items:center;justify-content:center;padding:0}
+.loopbtn:active{transform:scale(.97)}
+.tiles{display:flex;gap:12px;padding:0 20px 16px}
+.k{flex:1;min-height:76px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;text-align:left}
+.nav{display:flex;border-top:1px solid var(--line);background:#fff}
+.nav button{flex:1;min-height:58px;border:0;background:transparent;color:var(--grey);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px}
+.nav button.on{color:var(--teal);box-shadow:inset 0 3px 0 #FF7A1A}
+.cnt{background:#FF7A1A;color:#0F1B2D;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700}
+.bd{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.bd{flex-shrink:0}
+.r .m{min-width:0}
+.bd.in{background:#E6ECF1;color:#334155}
+.bd.td{background:var(--todo);color:var(--todotx)}
+.bd.ok{background:#0B6E78;color:#fff}
+.body{padding:0 20px 16px;display:flex;flex-direction:column;gap:12px}
+.c{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.r{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:nowrap}
+.ttl{font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.t{display:inline-flex;align-items:center;gap:4px;background:#DCFCE7;color:#166534;font-weight:600;border-radius:999px;padding:4px 10px;font-size:13px}
+.t.dn{background:var(--done);color:var(--donetx)}
+.t button{border:0;background:transparent;color:#166534;font-size:18px;line-height:1;padding:0 2px;min-width:28px;min-height:28px}
+.lnk{align-self:flex-start;background:transparent;border:0;color:var(--teal);font-weight:600;min-height:44px;padding:0 4px}
+.seg{margin:0 20px 12px;display:flex;gap:4px;background:#E6ECF1;border-radius:12px;padding:4px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--grey);font-weight:600;font-size:14px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btn{min-height:48px;border-radius:12px;border:0;font-weight:600;padding:0 16px;background:var(--teal);color:#fff}
+.btn.sec{background:#fff;color:var(--teal);border:1px solid var(--teal)}
+.btn:disabled{opacity:.45;cursor:default}
+.i{width:100%;min-height:44px;border:1px solid #9AA9B8;border-radius:10px;padding:10px 12px;font:inherit;color:var(--ink);background:#fff}
+textarea.i{min-height:110px;resize:vertical;line-height:1.45}
+label.m{display:block;margin-bottom:4px}
+.bar{display:flex;gap:12px;padding:14px 20px 20px;background:#fff;border-top:1px solid var(--line)}
+.bar .btn{flex:1}
+.wave{display:flex;align-items:center;gap:5px;height:56px}
+.wave i{display:block;width:5px;height:14px;border-radius:3px;background:var(--teal);animation:w 1s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.1s}.wave i:nth-child(3){animation-delay:.2s}.wave i:nth-child(4){animation-delay:.3s}.wave i:nth-child(5){animation-delay:.4s}.wave i:nth-child(6){animation-delay:.25s}.wave i:nth-child(7){animation-delay:.15s}.wave i:nth-child(8){animation-delay:.05s}.wave i:nth-child(9){animation-delay:.35s}
+@keyframes w{0%,100%{height:12px}50%{height:50px}}
+.time{font-family:Manrope,Inter,sans-serif;font-size:30px;font-weight:800}
+.live{min-height:96px;max-width:310px;margin:0;font-size:16px;line-height:1.5;color:var(--ink)}
+.stop{width:88px;height:88px;border-radius:44px;border:0;background:var(--teal);display:flex;align-items:center;justify-content:center}
+.spin{animation:sp 1.4s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.dot{transform-box:fill-box;transform-origin:center;animation:pl 1.8s ease-in-out infinite}
+@keyframes pl{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
+@media (prefers-reduced-motion:reduce){.wave i,.spin,.dot{animation:none}}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;text-align:left}
+.steps li{display:flex;align-items:center;gap:8px;color:var(--grey)}
+.steps li.on{color:var(--ink);font-weight:600}
+.ov{position:absolute;inset:0;background:rgba(15,27,45,.45);display:flex;align-items:flex-end;z-index:5}
+.sheet{width:100%;max-height:86%;overflow-y:auto;background:#fff;border-radius:22px 22px 0 0;padding:20px 20px 24px;display:flex;flex-direction:column;gap:12px}
+.sheet h2{margin:0;font-family:Manrope,Inter,sans-serif;font-size:20px;font-weight:700}
+.sheet .row{display:flex;align-items:center;gap:12px;min-height:56px;width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px 12px;text-align:left}
+.sheet .row.on{border-color:var(--teal);background:var(--tag)}
+.mic{width:96px;height:96px;border-radius:48px;border:0;background:var(--teal);display:flex;align-items:center;justify-content:center;align-self:center}
+.quote{background:var(--bg);border-radius:12px;padding:12px;line-height:1.5}
+.toast{position:absolute;top:12px;left:16px;right:16px;z-index:9;background:var(--night);color:#fff;border-radius:12px;padding:12px 14px;font-weight:600;text-align:center}
+details summary{min-height:44px;display:flex;align-items:center;color:var(--teal);font-weight:600;cursor:pointer}
+.det{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.5;display:flex;flex-direction:column;gap:6px}
+select.i{appearance:auto}
+.err{color:#B42318;font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+(function(){
+"use strict";
+
+/* ===== Connexion à l'armoire Supabase (clé publiable : prévue pour être visible) ===== */
+var SUPABASE_URL='https://fepruechcvqrkcnngqso.supabase.co';
+var SUPABASE_KEY='sb_publishable_ZUUbkNstqKgmDh58YF6JGg_cBhL24VC';
+
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+
+if(!window.supabase||!window.supabase.createClient){
+ document.getElementById('app').innerHTML='<div class="center"><p>Impossible de charger Loop. Vérifiez votre connexion internet, puis rechargez la page.</p></div>';
+ return;
+}
+var sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+/* ===== Dictées simulées (la vraie dictée viendra plus tard) ===== */
+var SC=[
+{raw:"Pour madame Laurent, elle a des douleurs mal contrôlées depuis hier soir. Docteur Roux, pouvez-vous passer l'évaluer avant jeudi ? Et il faudra prévenir la famille d'un possible report de la séance.",
+ patient:'Claire Laurent',
+ summary:"Douleurs mal contrôlées depuis hier soir. Évaluation par l'équipe douleur souhaitée avant jeudi ; famille à prévenir d'un possible report de séance.",
+ targets:[{ini:'R',act:'Évaluer la douleur avant jeudi'},{ini:'S',act:"Prévenir la famille d'un possible report"}]},
+{raw:"Monsieur Bernard a bien compris son diagnostic ce matin en consultation d'annonce. Il aimerait voir la psychologue cette semaine. Camille, est-ce que tu peux lui proposer un rendez-vous ?",
+ patient:'Paul Bernard',
+ summary:"Consultation d'annonce réalisée ce matin, diagnostic compris. Le patient souhaite rencontrer la psychologue cette semaine.",
+ targets:[{ini:'C',act:'Proposer un rendez-vous cette semaine'}]},
+{raw:"Un créneau d'IRM supplémentaire est disponible demain à huit heures pour les dossiers prioritaires. Inès, dis-moi si tu as des patients à proposer.",
+ patient:'',
+ summary:"Créneau d'IRM supplémentaire demain à 8 h pour les dossiers prioritaires.",
+ targets:[{ini:'I',act:'Dire si des patients sont à proposer'}]},
+{raw:"Pour information, la réunion de service de jeudi est décalée à quatorze heures. Camille et docteur Petit, c'est juste pour que vous soyez au courant.",
+ patient:'',
+ summary:"Réunion de service de jeudi décalée à 14 h.",
+ targets:[{ini:'C',act:'Pour information',kind:'info'},{ini:'P',act:'Pour information',kind:'info'}]}
+];
+var REPLIES={
+R:"Bien reçu, je passe évaluer la douleur ce soir à dix-huit heures.",
+C:"C'est noté, je programme un rendez-vous jeudi matin.",
+I:"Oui, j'ai deux dossiers à proposer pour demain huit heures.",
+M:"Bien reçu, merci. Je m'en occupe.",
+S:"C'est noté, je préviens la famille cet après-midi.",
+P:"Bien noté, merci."
+};
+var DEFAULT_REPLY="Bien reçu, merci. Je m'en occupe.";
+
+/* ===== État de l'application ===== */
+var S,timer=null,toastT=null,runId=0,chan=null,reloadT=null;
+function blank(){return {me:null,users:{},screen:'loading',tab:'tout',pat:'',feed:[],sc:0,rec:null,draft:null,reply:null,open:{},menu:false,toast:'',step:0,busy:false,loginErr:'',loginEmail:''}}
+S=blank();
+
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+function hm(iso){return new Date(iso).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}
+function today(){return new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+function toast(t){S.toast=t;render();clearTimeout(toastT);toastT=setTimeout(function(){S.toast='';render()},2600)}
+
+var ICO={
+clock:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+check:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+mic:function(s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>'},
+info:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+person:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+stop:'<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="3" fill="#fff"/></svg>'
+};
+function logo(sz,cls,pulse){return '<svg class="'+(cls||'')+'" width="'+sz+'" height="'+sz+'" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="none" stroke="#0B6E78" stroke-width="6" stroke-linecap="round" stroke-dasharray="110 28.23" transform="rotate(-50 32 32)"/><circle'+(pulse?' class="dot"':'')+' cx="33.2" cy="10" r="4.5" fill="#FF7A1A"/><rect x="24" y="27" width="4" height="10" rx="2" fill="#0B6E78"/><rect x="30" y="22" width="4" height="20" rx="2" fill="#0B6E78"/><rect x="36" y="25" width="4" height="14" rx="2" fill="#0B6E78"/></svg>'}
+function brand(){return '<span class="lg">'+logo(32)+'Loop</span>'}
+function badge(done,txt){return done?'<span class="bd ok">'+ICO.check+esc(txt||'Traitée')+'</span>':'<span class="bd td">'+ICO.clock+esc(txt||'À traiter')+'</span>'}
+function kindOf(t){return t.kind==='info'?'info':'action'}
+function infoBadge(txt){return '<span class="bd in">'+ICO.info+esc(txt)+'</span>'}
+
+function me(){return S.me.id}
+function U(id){return S.users[id]||{n:'Soignant inconnu',ini:'?',role:''}}
+function who(id){return U(id).n}
+function pendingFor(u){var out=[];S.feed.forEach(function(it){it.targets.forEach(function(t){if(t.u===u&&!t.done)out.push({it:it,t:t})})});return out}
+function doneFor(u){var out=[];S.feed.forEach(function(it){it.targets.forEach(function(t){if(t.u===u&&t.done)out.push({it:it,t:t})})});return out}
+function byId(id){for(var k=0;k<S.feed.length;k++)if(S.feed[k].id===id)return S.feed[k]}
+function targetById(it,tid){for(var k=0;k<it.targets.length;k++)if(it.targets[k].id===tid)return it.targets[k]}
+function userByIni(ini){var k=Object.keys(S.users);for(var i=0;i<k.length;i++)if(S.users[k[i]].ini===ini)return k[i];return null}
+function replyText(){return REPLIES[S.me.ini]||DEFAULT_REPLY}
+
+/* ===== Lecture et écriture dans l'armoire ===== */
+async function loadUsers(){
+ var r=await sb.from('soignants').select('id,nom,fonction,initiale');
+ if(r.error)throw r.error;
+ S.users={};
+ r.data.forEach(function(u){var n=u.nom||'?';S.users[u.id]={n:n,ini:(u.initiale||n.charAt(0)).toUpperCase(),role:u.fonction||''}});
+}
+async function loadFeed(){
+ var d=new Date();d.setHours(0,0,0,0);
+ var r=await sb.from('transmissions')
+  .select('id,auteur,patient,synthese,texte_dicte,cree_le,destinataires(id,soignant,consigne,type,traite,traite_le,reponse)')
+  .gte('cree_le',d.toISOString())
+  .order('cree_le',{ascending:false});
+ if(r.error)throw r.error;
+ var unknown=false;
+ S.feed=r.data.map(function(t){
+  if(!S.users[t.auteur])unknown=true;
+  return {id:t.id,time:hm(t.cree_le),from:t.auteur,patient:t.patient||'',summary:t.synthese,raw:t.texte_dicte||'',
+   targets:(t.destinataires||[]).map(function(x){if(!S.users[x.soignant])unknown=true;return {id:x.id,u:x.soignant,act:x.consigne,kind:x.type,done:x.traite,doneAt:x.traite_le?hm(x.traite_le):'',reply:x.reponse||''}})};
+ });
+ if(unknown)await loadUsers();
+}
+async function refresh(){try{await loadFeed()}catch(e){toast('Impossible de mettre à jour le fil');return}render()}
+function queueReload(){clearTimeout(reloadT);reloadT=setTimeout(refresh,400)}
+function subscribe(){
+ if(chan)return;
+ chan=sb.channel('fil-du-jour')
+  .on('postgres_changes',{event:'*',schema:'public',table:'transmissions'},queueReload)
+  .on('postgres_changes',{event:'*',schema:'public',table:'destinataires'},queueReload)
+  .subscribe();
+}
+async function onSession(session){
+ if(!session){S.screen='login';render();return}
+ S.screen='loading';render();
+ try{
+  await loadUsers();
+  var u=S.users[session.user.id];
+  if(!u){
+   S.screen='login';S.loginErr="Ce compte n'a pas de fiche soignant.";
+   await sb.auth.signOut();
+  }else{
+   S.me={id:session.user.id,n:u.n,ini:u.ini,role:u.role};
+   await loadFeed();
+   subscribe();
+   S.screen='home';
+  }
+ }catch(e){
+  S.screen='login';S.loginErr='Connexion au serveur impossible. Réessayez dans un instant.';
+ }
+ render();
+}
+async function doLogin(email,pw){
+ S.busy=true;S.loginErr='';S.loginEmail=email;render();
+ var r=await sb.auth.signInWithPassword({email:email.trim(),password:pw});
+ S.busy=false;
+ if(r.error){S.loginErr='E-mail ou mot de passe incorrect.';render();return}
+ await onSession(r.data.session);
+}
+function resetToLogin(msg){
+ stopTimer();
+ if(chan){sb.removeChannel(chan);chan=null}
+ var em=S.loginEmail;S=blank();S.screen='login';S.loginErr=msg||'';S.loginEmail=em;render();
+}
+async function doSend(){
+ if(S.busy||!S.draft)return;
+ var d=S.draft,msg='Transmission envoyée';
+ S.busy=true;render();
+ var r=await sb.from('transmissions').insert({auteur:me(),patient:d.patient.trim()||null,synthese:d.summary.trim()||d.raw,texte_dicte:d.raw}).select('id').single();
+ if(r.error){S.busy=false;toast("L'envoi a échoué. Réessayez.");return}
+ if(d.targets.length){
+  var r2=await sb.from('destinataires').insert(d.targets.map(function(t){return {transmission_id:r.data.id,soignant:t.u,consigne:t.act.trim()||'Pour information',type:t.kind||'action'}}));
+  if(r2.error)msg="Transmission envoyée, mais les destinataires n'ont pas été enregistrés.";
+ }
+ S.busy=false;S.draft=null;S.tab='tout';S.screen='feed';
+ try{await loadFeed()}catch(e){}
+ toast(msg);
+}
+async function markDone(tid,reply){
+ var upd={traite:true,traite_le:new Date().toISOString()};
+ if(reply)upd.reponse=reply;
+ var r=await sb.from('destinataires').update(upd).eq('id',tid).select('id');
+ if(r.error||!r.data||!r.data.length){toast("L'enregistrement a échoué.");return false}
+ try{await loadFeed()}catch(e){}
+ return true;
+}
+
+/* ===== Écrans ===== */
+function nav(){
+ var on=S.screen==='feed'?'feed':S.screen==='notifs'?'notifs':'home';
+ var n=pendingFor(me()).length;
+ function b(id,l,x){return '<button data-act="goto" data-s="'+id+'"'+(on===id?' class="on" aria-current="page"':'')+'>'+l+(x||'')+'</button>'}
+ return '<nav class="nav" aria-label="Navigation">'+b('home','Accueil')+b('feed','Fil du jour')+b('notifs','Notifications',n?'<span class="cnt">'+n+'</span>':'')+'</nav>'
+}
+
+function loading(){
+ return '<div class="scr"><div class="center">'+logo(96,'spin')+'<div class="m">Chargement…</div></div></div>'
+}
+
+function login(){
+ return '<div class="scr"><div class="center" style="gap:14px">'+logo(110,'',true)+
+ '<div class="lg" style="font-size:30px">Loop</div><span class="demo" style="margin-top:0">Démo · patients fictifs uniquement</span>'+
+ '<form id="login" class="c" style="width:100%;text-align:left;gap:12px" novalidate>'+
+ '<div><label class="m" for="f-email">E-mail</label><input id="f-email" class="i" type="email" inputmode="email" autocomplete="username" autocapitalize="off" data-in="email" value="'+esc(S.loginEmail)+'"></div>'+
+ '<div><label class="m" for="f-pw">Mot de passe</label><input id="f-pw" class="i" type="password" autocomplete="current-password"></div>'+
+ (S.loginErr?'<div class="err" role="alert">'+esc(S.loginErr)+'</div>':'')+
+ '<button class="btn" type="submit"'+(S.busy?' disabled':'')+'>'+(S.busy?'Connexion…':'Se connecter')+'</button></form>'+
+ '<p class="m" style="margin:0">Ne saisissez jamais de vrai nom de patient.</p></div></div>'
+}
+
+function home(){
+ var u=S.me,all=pendingFor(me()),nA=all.filter(function(x){return kindOf(x.t)==='action'}).length,nI=all.length-nA,nw=S.feed.filter(function(i){return i.from!==me()}).length;
+ var tile=nA?badge(false,nA+' à traiter'):(nI?infoBadge(nI+' à lire'):badge(true,'Tout est traité'));
+ var sub=nA?(nI?'+ '+nI+' à lire':'Répondre aux demandes'):(nI?'Messages pour information':'Rien en attente');
+ return '<div class="scr"><div class="top">'+brand()+'<button class="av" data-act="menu" aria-label="Mon compte. Connecté en tant que '+esc(u.n)+'">'+esc(u.ini)+'</button></div>'+
+ '<div class="gr"><h1>Bonjour '+esc(u.n)+'</h1><div class="m" style="margin-top:4px">Cancérologie · '+esc(today())+'</div><span class="demo">Démo · patients fictifs uniquement</span></div>'+
+ '<div class="center"><button class="loopbtn" data-act="startrec" aria-label="Dicter une transmission">'+logo(176,'',true)+'</button><div class="cta">Touchez pour dicter</div><p class="m" style="margin:0;max-width:270px">Parlez librement : citez le patient et la personne concernée.</p></div>'+
+ '<div class="tiles"><button class="k" data-act="goto" data-s="notifs">'+tile+'<span class="m">'+sub+'</span></button>'+
+ '<button class="k" data-act="goto" data-s="feed"><span style="font-weight:700">'+nw+' dans le fil</span><span class="m">Transmissions du jour</span></button></div></div>'
+}
+
+function rec(){
+ return '<div class="scr"><div class="hd"><h1>Dictée en cours</h1>'+brand()+'</div><div class="center"><div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="time" id="timer">00:00</div><p class="live" id="live"></p><button class="stop" data-act="stoprec" aria-label="Terminer la dictée">'+ICO.stop+'</button><div class="m">Touchez pour terminer</div><button class="lnk" data-act="cancelrec">Annuler</button><div class="m">Démo : le texte dicté est simulé.</div></div></div>'
+}
+
+function proc(){
+ var L=['Transcription de la dictée','Repérage du patient et des personnes','Rédaction de la synthèse'];
+ return '<div class="scr"><div class="hd"><h1>Loop analyse</h1>'+brand()+'</div><div class="center">'+logo(96,'spin')+'<ul class="steps" role="status">'+L.map(function(t,i){return '<li class="'+(i<=S.step?'on':'')+'">'+(i<S.step?ICO.check:i===S.step?ICO.clock:'<span style="width:14px"></span>')+t+'</li>'}).join('')+'</ul></div></div>'
+}
+
+function review(){
+ var d=S.draft;
+ var opts=Object.keys(S.users).filter(function(u){return u!==me()&&!d.targets.some(function(t){return t.u===u})});
+ return '<div class="scr"><div class="hd"><h1>Relire avant envoi</h1>'+brand()+'</div><div class="body">'+
+ '<div class="c" style="gap:12px"><div class="m">Expéditeur : '+esc(S.me.n)+' · '+esc(S.me.role)+'</div>'+
+ '<div><label class="m" for="f-pat">Patient fictif (modifiable)</label><input id="f-pat" class="i" data-in="pat" value="'+esc(d.patient)+'" placeholder="Aucun patient · organisation du service" autocomplete="off"></div>'+
+ '<div><div class="m" style="margin-bottom:6px">À l\'attention de</div><div class="tags">'+(d.targets.length?d.targets.map(function(t,i){return '<span class="t">'+esc(who(t.u))+' · '+esc(U(t.u).role)+'<button data-act="rmtag" data-i="'+i+'" aria-label="Retirer '+esc(who(t.u))+'">×</button></span>'}).join(''):'<span class="m">Aucune personne ciblée</span>')+'</div>'+
+ (opts.length?'<label class="m" for="addtag" style="margin-top:10px">Ajouter une personne</label><select id="addtag" class="i" data-chg="addtag"><option value="">Choisir…</option>'+opts.map(function(u){return '<option value="'+esc(u)+'">'+esc(who(u))+' · '+esc(U(u).role)+'</option>'}).join('')+'</select>':'')+'</div></div>'+
+ '<div class="c" style="gap:10px"><div><label class="m" for="f-sum">Synthèse proposée par l\'IA</label><textarea id="f-sum" class="i" data-in="summary">'+esc(d.summary)+'</textarea></div>'+
+ (d.targets.length?'<div class="m">Qui fait quoi</div>'+d.targets.map(function(t,i){return '<div><label class="m" for="f-act'+i+'">'+esc(who(t.u))+'</label><input id="f-act'+i+'" class="i" data-in="act" data-i="'+i+'" value="'+esc(t.act)+'"><label class="m" for="f-kind'+i+'" style="margin-top:6px">Type pour '+esc(who(t.u))+'</label><select id="f-kind'+i+'" class="i" data-chg="kind" data-i="'+i+'"><option value="action"'+(kindOf(t)==='action'?' selected':'')+'>À faire</option><option value="info"'+(kindOf(t)==='info'?' selected':'')+'>Pour information</option></select></div>'}).join(''):'')+'</div>'+
+ '<details class="c"><summary>Voir la transcription brute</summary><div class="quote">'+esc(d.raw)+'</div></details></div></div>'+
+ '<div class="bar"><button class="btn sec" data-act="redo"'+(S.busy?' disabled':'')+'>Réenregistrer</button><button class="btn" data-act="send"'+(S.busy?' disabled':'')+'>'+(S.busy?'Envoi…':'Valider et envoyer')+'</button></div>'
+}
+
+function detail(it){
+ return '<div class="det"><div><strong>Transcription</strong><br>'+esc(it.raw)+'</div>'+it.targets.map(function(t){
+  var info=kindOf(t)==='info';
+  return '<div><strong>'+esc(who(t.u))+'</strong> ('+(info?'pour information':'à faire')+')'+(info?'':' : '+esc(t.act))+
+  (t.done?'<br>'+ICO.check+(info?' Lu à '+esc(t.doneAt):' Traité à '+esc(t.doneAt)+(t.reply?' : « '+esc(t.reply)+' »':'')):'<br><span class="m">'+(info?'Pas encore lu':'En attente de réponse')+'</span>')+'</div>'}).join('')+'</div>'
+}
+function cardBadge(it){
+ if(!it.targets.length)return '';
+ var mine=null;it.targets.forEach(function(t){if(t.u===me())mine=t});
+ if(mine){
+  if(kindOf(mine)==='info')return mine.done?badge(true,'Lu'):infoBadge('Pour information');
+  return mine.done?badge(true,'Traité'):badge(false,'À traiter');
+ }
+ var acts=it.targets.filter(function(t){return kindOf(t)==='action'});
+ if(!acts.length)return infoBadge('Pour information');
+ var n=acts.filter(function(t){return t.done}).length;
+ if(n===acts.length)return badge(true,'Traité');
+ if(n>0)return badge(false,n+' sur '+acts.length+' traités');
+ return badge(false,'À traiter');
+}
+function patLine(it){return it.patient?'<div class="pt">'+ICO.person+esc(it.patient)+'</div>':'<div class="ttl">Organisation du service</div>'}
+function card(it){
+ var f=U(it.from),open=!!S.open[it.id],pm=S.tab==='patient';
+ var bdg=cardBadge(it);
+ var head=pm
+  ? patLine(it)+'<div class="r"><span class="m">de '+esc(f.n)+', '+esc(f.role)+', à '+esc(it.time)+'</span>'+bdg+'</div>'
+  : '<div class="r"><span class="m">'+esc(it.time)+' · de '+esc(f.n)+' · '+esc(f.role)+'</span>'+bdg+'</div>'+patLine(it);
+ return '<article class="c">'+head+'<div>'+esc(it.summary)+'</div>'+
+ '<div class="tags">'+it.targets.map(function(t){return '<span class="t">'+esc(who(t.u))+'</span>'}).join('')+'</div>'+
+ '<button class="lnk" data-act="toggle" data-id="'+esc(it.id)+'" aria-expanded="'+open+'">'+(open?'Masquer le détail':'Voir le détail')+'</button>'+(open?detail(it):'')+'</article>'
+}
+function patients(){var a=[];S.feed.forEach(function(i){if(i.patient&&a.indexOf(i.patient)<0)a.push(i.patient)});return a}
+function feed(){
+ var list=S.feed.slice(),extra='';
+ if(S.tab==='moi')list=list.filter(function(i){return i.targets.some(function(t){return t.u===me()})});
+ if(S.tab==='patient'){var ps=patients();if(!S.pat||ps.indexOf(S.pat)<0)S.pat=ps[0]||'';list=list.filter(function(i){return i.patient===S.pat});
+  extra=ps.length?'<div style="padding:0 20px 12px"><label class="m" for="selpat">Patient</label><select id="selpat" class="i" data-chg="selpat">'+ps.map(function(p){return '<option'+(p===S.pat?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</select></div>':''}
+ function tb(id,l){return '<button data-act="tab" data-t="'+id+'" aria-pressed="'+(S.tab===id)+'"'+(S.tab===id?' class="on"':'')+'>'+l+'</button>'}
+ var empty=S.feed.length?"Aucune transmission ne vous concerne pour l'instant.":"Aucune transmission aujourd'hui pour l'instant.";
+ return '<div class="scr"><div class="hd"><h1>Fil du jour</h1>'+brand()+'</div><div class="m" style="padding:0 20px 10px">'+esc(today())+'</div><div class="seg">'+tb('tout','Tout')+tb('moi','Me concerne')+tb('patient','Par patient')+'</div>'+extra+
+ '<div class="body">'+(list.length?list.map(card).join(''):'<p class="m">'+empty+'</p>')+'</div></div>'
+}
+function ncard(x){
+ var it=x.it,t=x.t,f=U(it.from),info=kindOf(t)==='info';
+ var bd=t.done?badge(true,(info?'Lu':'Traité')+' · '+t.doneAt):(info?infoBadge('Pour information'):badge(false));
+ var foot=t.done?(info||!t.reply?'':'<div class="m">Votre réponse : « '+esc(t.reply)+' »</div>'):(info?'<button class="btn" data-act="read" data-tid="'+esc(t.id)+'">J\'ai lu</button>':'<button class="btn" data-act="reply" data-id="'+esc(it.id)+'" data-tid="'+esc(t.id)+'">Répondre par message vocal</button>');
+ return '<article class="c"><div class="r"><span class="m">'+esc(it.time)+' · '+esc(f.n)+' · '+esc(f.role)+'</span>'+bd+'</div><div class="ttl">'+(it.patient?esc(it.patient):'Organisation du service')+'</div>'+(info?'':'<div><strong>À faire :</strong> '+esc(t.act)+'</div>')+'<div class="m">'+esc(it.summary)+'</div>'+foot+'</article>'
+}
+function notifs(){
+ var all=pendingFor(me()),pa=all.filter(function(x){return kindOf(x.t)==='action'}),pi=all.filter(function(x){return kindOf(x.t)==='info'}),d=doneFor(me());
+ var H='margin:6px 0 0;font:700 16px Manrope,Inter,sans-serif';
+ return '<div class="scr"><div class="hd"><h1>Mes notifications</h1>'+brand()+'</div><div class="body">'+
+ '<h2 style="'+H+'">À traiter ('+pa.length+')</h2>'+(pa.length?pa.map(ncard).join(''):'<p class="m">Rien à traiter. Bravo !</p>')+
+ '<h2 style="'+H+'">Pour information ('+pi.length+')</h2>'+(pi.length?pi.map(ncard).join(''):'<p class="m">Rien à lire pour le moment.</p>')+
+ '<h2 style="'+H+'">Traitées et lues ('+d.length+')</h2>'+(d.length?d.map(ncard).join(''):'<p class="m">Aucune pour le moment.</p>')+'</div></div>'
+}
+
+function sheetMenu(){
+ return '<div class="ov" data-act="closemenu"><div class="sheet" role="dialog" aria-label="Mon compte"><h2>Mon compte</h2>'+
+ '<div class="row on" style="cursor:default"><span class="av" style="width:36px;height:36px;font-size:14px;display:flex;align-items:center;justify-content:center">'+esc(S.me.ini)+'</span><span><strong>'+esc(S.me.n)+'</strong><br><span class="m">'+esc(S.me.role)+'</span></span></div>'+
+ '<button class="btn sec" data-act="logout">Se déconnecter</button><button class="lnk" data-act="closemenu2" style="align-self:center">Fermer</button></div></div>'
+}
+function sheetReply(){
+ var r=S.reply,it=byId(r.id),t=it?targetById(it,r.tid):null,body='';
+ if(!it||!t){S.reply=null;return ''}
+ if(r.phase==='idle')body='<button class="mic" data-act="rrec" aria-label="Commencer à dicter la réponse">'+ICO.mic(40)+'</button><div class="m" style="text-align:center">Touchez pour dicter votre réponse</div>';
+ if(r.phase==='rec')body='<div class="wave" aria-hidden="true" style="align-self:center"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="time" id="timer" style="text-align:center">00:00</div><p class="live" id="live" style="align-self:center;min-height:60px"></p><button class="stop" data-act="rstop" aria-label="Terminer la dictée" style="align-self:center">'+ICO.stop+'</button>';
+ if(r.phase==='done')body='<div class="quote">« '+esc(replyText())+' »</div><div class="bar" style="padding:0;border:0;background:transparent"><button class="btn sec" data-act="rredo">Refaire</button><button class="btn" data-act="rsend">Envoyer la réponse</button></div>';
+ return '<div class="ov"><div class="sheet" role="dialog" aria-label="Répondre par message vocal"><h2>Répondre à '+esc(who(it.from))+'</h2><p class="m" style="margin:0">'+(it.patient?esc(it.patient):'Organisation du service')+' · '+esc(t.act)+'</p>'+body+'<button class="lnk" data-act="rclose" style="align-self:center">Annuler</button></div></div>'
+}
+
+function render(){
+ var h='',scr=S.screen;
+ if(scr==='loading')h=loading();else if(scr==='login')h=login();
+ else if(scr==='home')h=home();else if(scr==='record')h=rec();else if(scr==='proc')h=proc();else if(scr==='review')h=review();else if(scr==='feed')h=feed();else h=notifs();
+ var showNav=scr==='home'||scr==='feed'||scr==='notifs';
+ var keep=document.activeElement&&document.activeElement.id,keepSel=null;
+ var el=document.activeElement;if(el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA')&&el.id&&el.type!=='email'){keepSel=[el.selectionStart,el.selectionEnd]}
+ var signed=!!S.me;
+ $('#app').innerHTML=(S.toast?'<div class="toast" role="status">'+esc(S.toast)+'</div>':'')+h+(showNav&&signed?nav():'')+(S.menu&&signed?sheetMenu():'')+(S.reply&&signed?sheetReply():'');
+ if(keep){var n=document.getElementById(keep);if(n){n.focus();if(keepSel&&n.setSelectionRange){try{n.setSelectionRange(keepSel[0],keepSel[1])}catch(e){}}}}
+}
+
+function startTick(obj,text){
+ stopTimer();obj.t0=Date.now();obj.chars=0;
+ timer=setInterval(function(){
+  var sec=Math.floor((Date.now()-obj.t0)/1000);obj.chars=Math.min(text.length,obj.chars+3);
+  var a=document.getElementById('timer'),b=document.getElementById('live');
+  if(a)a.textContent=fmt(sec);if(b)b.textContent=text.slice(0,obj.chars);
+ },150);
+}
+function runProc(){
+ var id=++runId;S.screen='proc';S.step=0;render();
+ setTimeout(function(){if(id!==runId)return;S.step=1;render()},800);
+ setTimeout(function(){if(id!==runId)return;S.step=2;render()},1600);
+ setTimeout(function(){if(id!==runId)return;
+  var sc=S.rec.scenario;
+  S.draft={patient:sc.patient,summary:sc.summary,raw:sc.raw,
+   targets:sc.targets.map(function(t){return {u:userByIni(t.ini),act:t.act,kind:t.kind||'action'}}).filter(function(t){return t.u&&t.u!==me()})};
+  S.screen='review';render()},2500);
+}
+
+/* ===== Actions ===== */
+document.addEventListener('submit',function(e){
+ if(e.target.id!=='login')return;
+ e.preventDefault();
+ if(S.busy)return;
+ var em=$('#f-email').value,pw=$('#f-pw').value;
+ if(!em||!pw){S.loginEmail=em;S.loginErr='Saisissez votre e-mail et votre mot de passe.';render();return}
+ doLogin(em,pw);
+});
+document.addEventListener('click',function(e){
+ var el=e.target.closest('[data-act]');if(!el)return;
+ var a=el.getAttribute('data-act');
+ if(a==='closemenu'){if(e.target!==el)return;S.menu=false;render();return}
+ if(a==='closemenu2'){S.menu=false;render();return}
+ if(!S.me)return;
+ if(a==='menu'){S.menu=true;render();return}
+ if(a==='logout'){S.menu=false;sb.auth.signOut().then(function(){resetToLogin('')});return}
+ if(a==='goto'){S.screen=el.getAttribute('data-s');render();return}
+ if(a==='tab'){S.tab=el.getAttribute('data-t');render();return}
+ if(a==='toggle'){var id=el.getAttribute('data-id');S.open[id]=!S.open[id];render();return}
+ if(a==='startrec'){var sc=SC[S.sc%SC.length];S.sc++;S.rec={scenario:sc};S.screen='record';render();startTick(S.rec,sc.raw);return}
+ if(a==='cancelrec'){stopTimer();S.rec=null;S.screen='home';render();return}
+ if(a==='stoprec'){stopTimer();runProc();return}
+ if(a==='redo'){S.draft=null;S.screen='home';render();return}
+ if(a==='rmtag'){S.draft.targets.splice(+el.getAttribute('data-i'),1);render();return}
+ if(a==='send'){doSend();return}
+ if(a==='read'){markDone(el.getAttribute('data-tid')).then(function(ok){if(ok)toast('Marqué comme lu')});return}
+ if(a==='reply'){S.reply={id:el.getAttribute('data-id'),tid:el.getAttribute('data-tid'),phase:'idle'};render();return}
+ if(a==='rrec'){S.reply.phase='rec';render();startTick(S.reply,replyText());return}
+ if(a==='rstop'){stopTimer();S.reply.phase='done';render();return}
+ if(a==='rredo'){S.reply.phase='idle';render();return}
+ if(a==='rclose'){stopTimer();S.reply=null;render();return}
+ if(a==='rsend'){var tid=S.reply.tid,txt=replyText();S.reply=null;render();markDone(tid,txt).then(function(ok){if(ok)toast('Notification traitée')});return}
+});
+document.addEventListener('input',function(e){
+ var el=e.target.closest('[data-in]');if(!el)return;
+ var k=el.getAttribute('data-in');
+ if(k==='email'){S.loginEmail=el.value;return}
+ if(!S.draft)return;
+ if(k==='pat')S.draft.patient=el.value;
+ if(k==='summary')S.draft.summary=el.value;
+ if(k==='act')S.draft.targets[+el.getAttribute('data-i')].act=el.value;
+});
+document.addEventListener('change',function(e){
+ var el=e.target.closest('[data-chg]');if(!el)return;
+ var k=el.getAttribute('data-chg');
+ if(k==='addtag'&&el.value&&S.draft){S.draft.targets.push({u:el.value,act:'Pour information',kind:'info'});render()}
+ if(k==='selpat'){S.pat=el.value;render()}
+ if(k==='kind'&&S.draft){S.draft.targets[+el.getAttribute('data-i')].kind=el.value}
+});
+
+/* ===== Démarrage ===== */
+render();
+sb.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_OUT'&&S.me){setTimeout(function(){resetToLogin('')},0)}});
+sb.auth.getSession().then(function(r){onSession(r.data.session)}).catch(function(){S.screen='login';S.loginErr='Connexion au serveur impossible.';render()});
+})();
+</script>
+</body>
+</html>
